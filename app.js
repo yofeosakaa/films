@@ -28,7 +28,7 @@
 
   function frame(item, label) {
     var id = ytId(item.video);
-    return '<a class="frame play" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener" data-yt="' + id + '" aria-label="Watch ' + esc(item.title) + '">' +
+    return '<a class="frame play" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener" data-yt="' + id + '" data-cur="Watch ↗" aria-label="Watch ' + esc(item.title) + '">' +
       '<img src="' + item.poster + '" alt="' + esc(item.title) + '" loading="lazy">' +
       '<span>▶ ' + label + '</span></a>';
   }
@@ -50,7 +50,7 @@
     stills: S.gallery.map(function (g) { return { src: g.src, cap: g.alt }; })
   };
   $('posterList').innerHTML = S.posters.map(function (p, i) {
-    return '<button data-act="pk" data-i="' + i + '"><img src="' + p.src + '" alt="' + esc(p.alt) + '" loading="lazy"></button>';
+    return '<button data-act="pk" data-i="' + i + '" data-cur="Open"><img src="' + p.src + '" alt="' + esc(p.alt) + '" loading="lazy"></button>';
   }).join('');
 
   /* ── Sounds: tiny original chip blips (pulse waves), only after the visitor clicks ── */
@@ -146,7 +146,7 @@
   [].forEach.call(pk.querySelectorAll('.pk-btn'), function (b) { b.addEventListener('mouseenter', function () { Snd('tick'); }); });
   pk.addEventListener('click', function (e) { if (e.target === pk) pkClose(); });
   $('stillList').innerHTML = S.gallery.map(function (g, i) {
-    return '<button data-act="lb" data-set="stills" data-i="' + i + '"><img src="' + g.src + '" alt="' + esc(g.alt) + '" loading="lazy"></button>';
+    return '<button data-act="lb" data-set="stills" data-i="' + i + '" data-cur="View"><img src="' + g.src + '" alt="' + esc(g.alt) + '" loading="lazy"></button>';
   }).join('');
 
   // contact
@@ -198,6 +198,65 @@
     else if (act === 'lb-prev') step(-1);
     else if (act === 'lb-next') step(1);
   });
+
+  /* ── Cursor (computers only): a dot plus a ring that trails behind it.
+     Over films / posters / stills the ring grows into a label ("Watch ↗", "Open", "View")
+     and the picture drifts gently against the pointer. Small buttons lean toward the pointer. ── */
+  if (isPC) {
+    var cur = document.createElement('div');
+    cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<i class="cur-ring"><span class="cur-label"></span></i><i class="cur-dot"></i>';
+    document.body.appendChild(cur);
+    document.documentElement.classList.add('cur-on');
+    var ring = cur.firstChild, dot = cur.lastChild, label = ring.firstChild;
+    var mx = -100, my = -100, rx = -100, ry = -100, seen = false, magnet = null, media = null;
+    var ease = reduced ? 1 : 0.2;
+    var MAGNETS = '.nav a, .pk-btn, .pk-x, .lb-x, .contact a, .brand';
+
+    function release() {
+      if (magnet) { magnet.style.transform = ''; magnet = null; }
+      if (media) { media.style.removeProperty('--mx'); media.style.removeProperty('--my'); media = null; }
+    }
+    document.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!seen) { seen = true; rx = mx; ry = my; cur.classList.add('on'); }
+      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
+
+      var t = e.target.closest ? e.target : null;
+      var m = t && t.closest('[data-cur]');
+      var link = t && t.closest('a, button, [data-act]');
+      cur.classList.toggle('media', !!m);
+      cur.classList.toggle('link', !m && !!link);
+      if (m) label.textContent = m.getAttribute('data-cur');
+
+      // picture drifts against the pointer
+      if (m !== media) { release(); }
+      if (m && !reduced) {
+        media = m;
+        var b = m.getBoundingClientRect();
+        m.style.setProperty('--mx', ((mx - b.left) / b.width - .5).toFixed(3));
+        m.style.setProperty('--my', ((my - b.top) / b.height - .5).toFixed(3));
+      }
+      // small buttons lean toward the pointer
+      var g = t && t.closest(MAGNETS);
+      if (g !== magnet && magnet) { magnet.style.transform = ''; }
+      magnet = g || null;
+      if (g && !reduced) {
+        var r = g.getBoundingClientRect();
+        g.style.transform = 'translate(' + ((mx - r.left - r.width / 2) * .22).toFixed(1) + 'px,' + ((my - r.top - r.height / 2) * .3).toFixed(1) + 'px)';
+      }
+    }, { passive: true });
+    document.addEventListener('mousedown', function () { cur.classList.add('down'); });
+    document.addEventListener('mouseup', function () { cur.classList.remove('down'); });
+    document.addEventListener('mouseleave', function () { cur.classList.remove('on'); seen = false; release(); });
+    window.addEventListener('blur', function () { cur.classList.remove('down'); });
+
+    (function loop() {
+      rx += (mx - rx) * ease; ry += (my - ry) * ease;
+      ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
+      requestAnimationFrame(loop);
+    })();
+  }
 
   document.addEventListener('keydown', function (e) {
     if (!pk.hidden) {

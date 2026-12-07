@@ -44,10 +44,11 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px}
 
 /* laurels: the PNGs are green, shown in black */
 .laurels{
-  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-  gap:18px 34px;padding:34px 0 10px;
+  display:grid;grid-template-columns:repeat(6,124px);justify-content:center;
+  gap:22px 30px;padding:34px 0 10px;
 }
-.laurels img{width:auto;height:74px;filter:brightness(0);opacity:.78}
+/* every laurel sits in the same box (images trimmed to their edges) */
+.laurels img{width:124px;height:88px;object-fit:contain;filter:brightness(0);opacity:.78}
 
 /* sections */
 .block{padding-top:84px}
@@ -161,6 +162,48 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px}
 .pk-btn small{font-size:12px}
 .pk-btn:hover,.pk-btn:focus-visible{background:var(--ink);color:#fff;text-decoration:none}
 
+/* custom cursor (computers only; app.js adds .cur-on) */
+.cur-on, .cur-on *{cursor:none!important}
+.cur{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:difference}
+.cur.on{opacity:1}
+.cur i{position:fixed;left:0;top:0;display:block;will-change:transform}
+.cur-dot{width:0;height:0}
+.cur-dot::before{
+  content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;
+  transition:transform .2s;
+}
+.cur-ring{width:0;height:0}
+.cur-ring::before{
+  content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;
+  border:1px solid #fff;
+  transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s;
+}
+.cur-label{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(.6);white-space:nowrap;
+  font-size:15px;letter-spacing:.06em;color:#111;opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1);
+}
+/* over links and buttons: ring opens up, dot disappears */
+.cur.link .cur-ring::before{left:-27px;top:-27px;width:54px;height:54px}
+.cur.link .cur-dot::before{transform:scale(0)}
+/* over films / posters / stills: a solid white disc with a label */
+.cur.media{mix-blend-mode:normal}
+.cur.media .cur-ring::before{left:-46px;top:-46px;width:92px;height:92px;background:#fff;border-color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.cur.media .cur-label{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cur.media .cur-dot::before{transform:scale(0)}
+/* press */
+.cur.down .cur-ring::before{left:-12px;top:-12px;width:24px;height:24px}
+.cur.down.link .cur-ring::before{left:-20px;top:-20px;width:40px;height:40px}
+.cur.down.media .cur-ring::before{left:-38px;top:-38px;width:76px;height:76px}
+
+/* pictures drift against the pointer; small buttons lean toward it */
+.cur-on [data-cur] img{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.cur-on [data-cur]:hover img{transform:scale(1.06) translate(calc(var(--mx,0) * -18px), calc(var(--my,0) * -18px))}
+.cur-on [data-cur]{overflow:hidden}
+.cur-on .play span{display:none}
+.nav a,.contact a,.brand{display:inline-block}
+.nav a,.contact a,.brand,.pk-btn,.pk-x,.lb-x{transition:transform .3s cubic-bezier(.2,.8,.2,1),background .15s,color .15s}
+.lb-arrow{transition:color .15s}
+
 /* tablet */
 @media (max-width:900px){
   .posters{grid-template-columns:repeat(2,1fr)}
@@ -174,8 +217,8 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px}
   .reel{margin:0 -18px}
   .intro{padding-top:40px}
   .intro h1{font-size:28px}
-  .laurels{gap:14px 22px}
-  .laurels img{height:54px}
+  .laurels{grid-template-columns:repeat(3,96px);gap:18px 20px}
+  .laurels img{width:96px;height:68px}
   .block{padding-top:64px}
   .films{grid-template-columns:1fr;gap:52px}
   .exps{grid-template-columns:1fr 1fr 1fr;gap:12px}
