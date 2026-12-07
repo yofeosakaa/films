@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yusuf — films</title>
+<meta name="description" content="Films by Syed Abdullah Yusuf: writer, director, editor.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">YUSUF</a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#films">Films</a>
+    <a href="#stills">Stills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="reel" aria-label="Showreel">
+    <video id="reel" autoplay muted loop playsinline preload="auto"></video>
+  </section>
+
+  <section class="intro">
+    <h1 id="fullName">Syed Abdullah Yusuf</h1>
+    <p id="roles" class="muted"></p>
+  </section>
+
+  <section class="laurels" id="laurels" aria-label="Awards and selections"></section>
+
+  <section id="films" class="block">
+    <h2>Films</h2>
+    <div class="films" id="filmList"></div>
+  </section>
+
+  <section id="experimental" class="block">
+    <h2>Experimental</h2>
+    <div class="exps" id="expList"></div>
+  </section>
+
+  <section id="posters" class="block">
+    <h2>Posters</h2>
+    <div class="posters" id="posterList"></div>
+  </section>
+
+  <section id="stills" class="block">
+    <h2>Stills</h2>
+    <div class="stills" id="stillList"></div>
+  </section>
+
+  <section id="contact" class="block contact">
+    <h2>Contact</h2>
+    <p><a id="mail" href="#"></a></p>
+    <p class="links"><a id="ig" href="#" target="_blank" rel="noopener">Instagram</a><span>·</span><a id="editLink" href="#">Editing work</a></p>
+  </section>
+</main>
+
+<footer class="foot muted">© <span id="year"></span> Syed Abdullah Yusuf</footer>
+
+<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Poster">
+  <div class="pk-win" id="pkWin">
+    <button class="pk-x" data-act="pk-close" aria-label="Close">×</button>
+    <div class="pk-frame"><img id="pkImg" alt=""></div>
+    <div class="pk-side">
+      <p class="pk-no muted" id="pkNo"></p>
+      <h3 class="pk-title" id="pkTitle"></h3>
+      <dl class="pk-data" id="pkData"></dl>
+      <div class="pk-dlg" id="pkDlg" aria-live="polite"><p><span id="pkShown"></span><span class="pk-rest" id="pkRest"></span></p><span class="pk-arrow" aria-hidden="true">▼</span></div>
+      <div class="pk-menu">
+        <a id="pkWatch" class="pk-btn" target="_blank" rel="noopener">▶ Watch film <small>↗</small></a>
+        <button class="pk-btn" data-act="pk-prev">‹ Prev</button>
+        <button class="pk-btn" data-act="pk-next">Next ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <button class="lb-x" data-act="lb-close" aria-label="Close">×</button>
+  <button class="lb-arrow prev" data-act="lb-prev" aria-label="Previous">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-arrow next" data-act="lb-next" aria-label="Next">›</button>
+  <p class="lb-cap muted" id="lbCap"></p>
+</div>
+</body>
+</html>
